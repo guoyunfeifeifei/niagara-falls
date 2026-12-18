@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07131d" />
+    <meta name="description" content="A real-time Three.js study of Niagara Falls — Horseshoe Falls, American Falls, Bridal Veil Falls, the gorge, drifting mist and changing light." />
+    <title>Niagara Falls · A Real-Time Three.js Study</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2233'/%3E%3Cpath d='M12 20h40M16 20c0 14 3 24 9 33M26 20c0 15 2 25 6 34M38 20c0 15-2 25-6 34M48 20c0 14-3 24-9 33' stroke='%2388d8e0' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <!-- ======================= Loading curtain ======================= -->
+    <div id="loader" aria-live="polite">
+      <div class="loader-inner">
+        <div class="loader-crest" aria-hidden="true">
+          <svg viewBox="0 0 420 44" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+            <path d="M2 8h416" opacity=".35"/>
+            <path d="M60 8c0 9 2 21 8 32M86 8c0 10 1 22 4 32M112 8c0 10 0 22 0 32M138 8c0 10-1 22-4 32M164 8c0 9-2 21-8 32" opacity=".8"/>
+            <path d="M256 8c0 9 2 21 8 32M282 8c0 10 1 22 4 32M308 8c0 10 0 22 0 32M334 8c0 10-1 22-4 32M360 8c0 9-2 21-8 32" opacity=".6"/>
+          </svg>
+        </div>
+        <div class="loader-eyebrow">ONTARIO · CANADA &nbsp;—&nbsp; 43.0799° N, 79.0747° W</div>
+        <h1 class="loader-title">Niagara <em>Falls</em></h1>
+        <div class="loader-sub">A real-time procedural world · Three.js</div>
+        <div class="loader-bar"><div id="loaderFill"></div></div>
+        <div class="loader-status"><span id="loaderStatus">Surveying the river and cliffs</span><span id="loaderPct">0%</span></div>
+      </div>
+      <div class="loader-foot">THREE.JS · REAL-TIME PROCEDURAL WORLD</div>
+    </div>
+
+    <div id="app">
+      <canvas id="scene" aria-label="Niagara Falls interactive 3D scene"></canvas>
+
+      <div id="ui">
+        <header class="topbar">
+          <div class="brand">
+            <div class="brand-glyph" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="24" cy="24" r="22" opacity=".32" stroke-width="1"/>
+                <path d="M10 17.5h28" stroke-width="1.4" opacity=".9"/>
+                <path d="M11.5 17.5c0 11.5 5.4 20.5 12.5 20.5s12.5-9 12.5-20.5" stroke-width="2"/>
+                <path d="M16.5 17.5c0 8 3 14.3 7.5 14.3s7.5-6.3 7.5-14.3" stroke-width="1.1" opacity=".5"/>
+                <path d="M17 39.5c2.3-1.2 4.3-1.2 6.4 0s4.2 1.2 6.4 0" stroke-width="1.1" opacity=".55"/>
+                <circle cx="24" cy="8.6" r="1.1" fill="currentColor" stroke="none" opacity=".8"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <div class="brand-eyebrow">NIAGARA FALLS <span>·</span> CANADA</div>
+              <div class="brand-name">Niagara <em>Falls</em></div>
+              <div class="brand-cn">A real-time study in water, stone &amp; light</div>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <div class="theme-switch" role="group" aria-label="Time of day and lighting">
+              <button type="button" class="theme-btn" data-theme="golden" title="Golden Hour">
+                <i class="dot dot-golden"></i><span class="full">Golden Hour</span><span class="short">Golden</span>
+              </button>
+              <button type="button" class="theme-btn" data-theme="midday" title="Midday Sun">
+                <i class="dot dot-midday"></i><span class="full">Midday</span><span class="short">Midday</span>
+              </button>
+              <button type="button" class="theme-btn" data-theme="night" title="Night Illumination">
+                <i class="dot dot-night"></i><span class="full">Night Lights</span><span class="short">Night</span>
+              </button>
+            </div>
+            <button type="button" id="tourBtn" class="icon-btn" aria-pressed="false" title="Auto tour (Space)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <span class="btn-label">Tour</span>
+            </button>
+            <button type="button" id="soundBtn" class="icon-btn" aria-pressed="false" title="Waterfall ambience (M)">
+              <svg class="ic-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M16.5 9.2l5 5.6M21.5 9.2l-5 5.6"/></svg>
+              <svg class="ic-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 8.8a4.6 4.6 0 010 6.4M18.2 6.2a8.4 8.4 0 010 11.6"/></svg>
+              <span class="btn-label">Sound</span>
+            </button>
+            <button type="button" id="uiBtn" class="icon-btn" title="Hide interface (H)" aria-label="Hide interface">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.6-6.2 9.5-6.2S21.5 12 21.5 12s-3.6 6.2-9.5 6.2S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="hero-copy" aria-live="polite">
+          <div class="kicker"><span id="presetIndex">01</span><i></i><span id="presetKicker">GRAND PANORAMA</span></div>
+          <h2 id="presetTitle">The Grand Cataract<em id="presetSubtitle">Horseshoe Falls · Ontario</em></h2>
+          <p id="presetDesc">The Niagara River splits around Goat Island and pours over a dolomite escarpment in a thundering crescent of mist, foam and shifting light.</p>
+          <div class="stats">
+            <div><b>51<small>m</small></b><span>Horseshoe drop</span></div>
+            <div><b>670<small>m</small></b><span>Crest width</span></div>
+            <div><b>2,832<small>m³/s</small></b><span>Average flow</span></div>
+          </div>
+        </section>
+
+        <nav class="preset-dock" id="presetDock" aria-label="Viewpoints"></nav>
+
+        <div class="hint"><span class="hint-line"></span>Drag to orbit · Scroll to zoom · Right-drag to pan · <kbd>1</kbd>–<kbd>6</kbd> viewpoints</div>
+        <div class="telemetry"><span id="telemetryLight">Golden Hour</span><i></i><span id="fpsLabel">60 FPS</span></div>
+      </div>
+      <button type="button" id="showUiHint" aria-label="Show interface">Press <kbd>H</kbd> to show interface</button>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
