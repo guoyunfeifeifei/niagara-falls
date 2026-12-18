@@ -1,5 +1,6 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FPS, DURATION, TOTAL_FRAMES, SHOT_META, frameState } from './film-timeline.mjs';
@@ -8,7 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const FULL = args.includes('--full');
-const TEMP = path.join(process.env.TEMP || '.', 'niagara-film');
+const TEMP = process.env.FILM_TEMP || path.join(os.tmpdir(), 'niagara-film');
 const outArg = args.find(a => a.startsWith('--out='));
 const timesArg = args.find(a => a.startsWith('--times='));
 const outDir = outArg ? outArg.slice(6) : (FULL ? path.join(TEMP, 'frames') : path.join(TEMP, 'preview'));

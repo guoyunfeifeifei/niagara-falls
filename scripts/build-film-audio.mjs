@@ -1,9 +1,10 @@
 // Procedural soundtrack for the 28-second Niagara Falls film: waterfall ambience + ambient score + soft piano motif.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const SR = 48000, DUR = 28.0, N = Math.round(SR * DUR);
-const OUT = process.argv[2] || path.join(process.env.TEMP || '.', 'niagara-film', 'audio.wav');
+const OUT = process.argv[2] || path.join(os.tmpdir(), 'niagara-film', 'audio.wav');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;

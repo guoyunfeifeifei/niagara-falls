@@ -1,10 +1,11 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
 const spec = JSON.parse(args[0] || '[]');
-const outDir = args[1] || path.join(process.env.TEMP || '.', 'niagara-shots');
+const outDir = args[1] || path.join(os.tmpdir(), 'niagara-shots');
 fs.mkdirSync(outDir, { recursive: true });
 const width = Number(process.env.SHOT_W || 1440), height = Number(process.env.SHOT_H || 900);
 const url = process.env.SHOT_URL || 'http://127.0.0.1:5174/';
