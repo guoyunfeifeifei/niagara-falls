@@ -4,7 +4,7 @@ A real-time 3D interpretation of Niagara Falls built entirely with **Three.js**.
 
 ![Grand Panorama](screenshots/01-panorama-golden.png)
 
-**Live demo:** <https://guoyunfeifei.github.io/niagara-falls/>
+**Live demo:** <https://guoyunfeifeifei.github.io/niagara-falls/>
 
 > This is the all-English edition. A separately localised edition is available in the sibling `niagara-falls` folder.
 
@@ -21,7 +21,7 @@ Requires a modern browser with WebGL 2 (Chrome, Edge, Firefox or Safari). A disc
 
 ## Deployment
 
-The production site is generated into `docs/` with `base: './'` so every asset resolves under a project-site subpath. GitHub Pages is configured to publish from the `main` branch, `/docs` folder: push to `main` and the live site rebuilds automatically at <https://guoyunfeifei.github.io/niagara-falls/>.
+The production site is generated into `docs/` with `base: './'` so every asset resolves under a project-site subpath. GitHub Pages is configured to publish from the `main` branch, `/docs` folder: push to `main` and the live site rebuilds automatically at <https://guoyunfeifeifei.github.io/niagara-falls/>.
 
 ## Controls
 
