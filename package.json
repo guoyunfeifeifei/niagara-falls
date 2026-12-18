@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5174",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4174"
+    "preview": "vite preview --host 127.0.0.1 --port 4174",
+    "film:preview": "node scripts/render-film.mjs",
+    "film:frames": "node scripts/render-film.mjs --full",
+    "film:audio": "node scripts/build-film-audio.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

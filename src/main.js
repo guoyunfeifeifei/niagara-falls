@@ -144,13 +144,14 @@ async function main() {
   let startTheme = THEMES[params.get('theme')] ? params.get('theme') : 'golden';
 
   let W = window.innerWidth, H = window.innerHeight;
-  const isSmall = matchMedia('(max-width: 800px)').matches;
-  let dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.25 : 1.6);
+  const captureMode = params.has('capture');
+  const isSmall = captureMode ? false : matchMedia('(max-width: 800px)').matches;
+  let dpr = captureMode ? 1 : Math.min(window.devicePixelRatio || 1, isSmall ? 1.25 : 1.6);
   let targetDpr = dpr;
 
   // ---- renderer -------------------------------------------------------------
   const canvas = $('#scene');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: captureMode });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -457,8 +458,39 @@ async function main() {
     gradePass.uniforms.uTime.value = time;
   }
 
+  // Optional deterministic director mode (used by the offline film renderer).
+  let directorState = null;
+  function renderDirectorFrame(s) {
+    if (!s) return;
+    if (s.theme && env.current.key !== s.theme) applyThemeInstant(s.theme);
+    time = s.t;
+    updateEnvState(env, 0);
+    syncSharedUniforms(U, env, time);
+    const c = env.current;
+    updateEnvironmentUniformsAndLights(c);
+    gradePass.uniforms.uTime.value = time;
+    camera.position.set(s.pos[0], s.pos[1], s.pos[2]);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(s.target[0], s.target[1], s.target[2]);
+    camera.fov = s.fov;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+    controls.target.set(s.target[0], s.target[1], s.target[2]);
+    boat.update(time, env);
+    birds.update(time);
+    bridge.update(time, env);
+    skyline.update(time, env);
+    promenade.update(env);
+    rainbow.update(camera);
+    renderer.getDrawingBufferSize(tmpBuf);
+    const pxScale = tmpBuf.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)));
+    for (const sp of falls.sprays) sp.material.uniforms.uPixelScale.value = pxScale;
+    composer.render();
+  }
+
   function animate(now) {
     requestAnimationFrame(animate);
+    if (directorState) { renderDirectorFrame(directorState); return; }
     const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
     time += dt;
@@ -583,6 +615,19 @@ async function main() {
       controls.update();
     },
     state() { return { activePresetId, time, env: env.current.key, cam: camera.position.toArray(), target: controls.target.toArray() }; },
+    director: {
+      set(s) {
+        if (autoTour) autoTour = false;
+        flight = null; controls.enabled = false;
+        directorState = {
+          t: s.t ?? 0, theme: s.theme || 'golden',
+          pos: s.pos || [-548, 124, -172], target: s.target || [8, 24, -148], fov: s.fov || 55,
+        };
+        renderDirectorFrame(directorState);
+      },
+      clear() { directorState = null; controls.enabled = true; },
+      isActive() { return !!directorState; },
+    },
   };
 }
 

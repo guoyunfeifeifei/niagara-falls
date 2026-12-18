@@ -1,0 +1,108 @@
+/* Cinematic overlay for the 1920×1080 film render. All dimensions target 1920×1080. */
+html, body { background: #04090f !important; overflow: hidden !important; }
+#ui, #showUiHint, #loader { display: none !important; }
+#film-root {
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  font-family: 'Manrope', -apple-system, 'Segoe UI', Arial, sans-serif;
+  color: #fff8ee; -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+.film-serif { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; }
+
+/* readability shade over the image area */
+#film-vignette {
+  position: absolute; left: 0; right: 0; top: 78px; bottom: 78px; z-index: 5;
+  background:
+    linear-gradient(180deg, rgba(3,10,18,.50) 0%, rgba(3,10,18,.16) 15%, rgba(3,10,18,0) 30%, rgba(3,10,18,0) 56%, rgba(3,10,18,.68) 100%),
+    radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 52%, rgba(1,6,12,.42) 100%);
+}
+
+/* letterbox bars */
+#film-bars { position: absolute; inset: 0; z-index: 10; }
+.fb-top { position: absolute; top: 0; left: 0; right: 0; height: 78px; background: #04090f; }
+.fb-bottom {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 78px; background: #04090f;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 92px; box-sizing: border-box;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase;
+  color: rgba(255,248,238,.46);
+}
+.fb-right { color: rgba(243,198,142,.9); letter-spacing: .24em; }
+
+/* persistent brand line (top-left, inside the image) */
+#film-brand {
+  position: absolute; left: 92px; top: 108px; z-index: 20;
+  display: flex; align-items: center; gap: 16px;
+  text-shadow: 0 2px 18px rgba(0,0,0,.55);
+  will-change: opacity;
+}
+.fbr-mark { width: 38px; height: 1px; background: linear-gradient(90deg, rgba(243,198,142,.95), rgba(243,198,142,0)); }
+.fbr-name { font-size: 13px; font-weight: 700; letter-spacing: .34em; color: rgba(255,248,238,.92); text-transform: uppercase; }
+.fbr-sub { margin-top: 5px; font-size: 9.5px; font-weight: 600; letter-spacing: .26em; color: rgba(255,248,238,.56); text-transform: uppercase; }
+
+/* shot-type badge (top-right) */
+#film-badge {
+  position: absolute; right: 92px; top: 103px; z-index: 20;
+  display: flex; align-items: center; gap: 11px;
+  padding: 12px 21px 12px 18px; border-radius: 100px;
+  background: rgba(6,16,26,.44); border: 1px solid rgba(255,255,255,.2);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(255,248,238,.94); white-space: nowrap; will-change: opacity, transform;
+}
+#film-badge i { width: 7px; height: 7px; border-radius: 50%; background: #f3c68e; box-shadow: 0 0 12px rgba(243,198,142,.8); }
+
+/* lower-third caption (shots 2–7) */
+#film-caption {
+  position: absolute; left: 92px; bottom: 142px; z-index: 20;
+  max-width: 1040px; will-change: opacity, transform;
+  text-shadow: 0 3px 26px rgba(0,0,0,.6), 0 1px 4px rgba(0,0,0,.35);
+}
+.fc-kicker {
+  display: flex; align-items: center; gap: 15px;
+  font-size: 13.5px; font-weight: 700; letter-spacing: .29em; text-transform: uppercase;
+  color: rgba(255,247,236,.9);
+}
+.fc-kicker::before { content: ''; width: 36px; height: 1px; background: #f3c68e; flex: none; }
+.fc-title {
+  margin: 15px 0 10px; font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500; font-size: 80px; line-height: .94; letter-spacing: -.012em;
+  color: #fffaf0;
+}
+.fc-sub {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 400;
+  font-size: 28px; line-height: 1.15; color: #f3c68e; letter-spacing: .005em;
+}
+
+/* opening title (above black fade) */
+#film-open {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding-bottom: 26px; will-change: opacity, transform;
+  text-shadow: 0 6px 40px rgba(0,0,0,.55);
+}
+.fo-eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .46em; text-transform: uppercase; color: rgba(255,248,238,.84); padding-left: .46em; }
+.fo-title {
+  margin: 22px 0 22px; font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500; font-size: 184px; line-height: .86; letter-spacing: -.022em; color: #fffaf0;
+  text-shadow: 0 16px 60px rgba(0,0,0,.55);
+}
+.fo-title em { font-style: italic; font-weight: 400; color: #f3c68e; margin-left: 8px; }
+.fo-rule { width: 140px; height: 1px; background: linear-gradient(90deg, transparent, #f3c68e, transparent); margin-bottom: 24px; }
+.fo-sub { font-size: 15px; font-weight: 600; letter-spacing: .48em; color: rgba(255,248,238,.88); padding-left: .48em; }
+
+/* dip / end fade layer */
+#film-black { position: absolute; inset: 0; z-index: 30; background: #03080e; opacity: 0; will-change: opacity; }
+
+/* end card */
+#film-end {
+  position: absolute; inset: 0; z-index: 41;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; opacity: 0; will-change: opacity; padding-bottom: 16px;
+}
+.fe-eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .44em; text-transform: uppercase; color: rgba(243,198,142,.92); padding-left: .44em; }
+.fe-title { margin: 24px 0 24px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 166px; line-height: .88; letter-spacing: -.02em; color: #fffaf0; }
+.fe-title em { font-style: italic; font-weight: 400; color: #f3c68e; margin-left: 8px; }
+.fe-rule { width: 140px; height: 1px; background: linear-gradient(90deg, transparent, #f3c68e, transparent); margin-bottom: 26px; }
+.fe-sub { font-size: 14px; font-weight: 600; letter-spacing: .3em; color: rgba(255,248,238,.86); padding-left: .3em; }
+.fe-meta { margin-top: 30px; font-size: 11.5px; font-weight: 600; letter-spacing: .27em; color: rgba(255,248,238,.44); padding-left: .27em; }

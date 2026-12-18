@@ -8,6 +8,15 @@ A real-time 3D interpretation of Niagara Falls built entirely with **Three.js**.
 
 > This is the all-English edition. A separately localised edition is available in the sibling `niagara-falls` folder.
 
+## The film
+
+**Niagara Falls — Water · Stone · Light** is a 28-second, 1920 × 1080, 24 fps English-language short film rendered frame by frame from this live scene. The final MP4 is kept alongside the project at `video/niagara-falls-cinematic-1080p.mp4` (49 MB; excluded from Git to keep the repository light) and can be re-rendered with the pipeline in the storyboard.
+
+- [Storyboard & production notes](video/STORYBOARD.md) · [Poster](video/poster.jpg) · [Contact sheet](video/contact-sheet.jpg)
+- Shot scales: Extreme Wide, Wide, Medium, Medium Close-Up and Close-Up across golden hour, midday and night illumination, with an original procedural soundtrack and English titles throughout.
+
+![Film poster](video/poster.jpg)
+
 ## Getting started
 
 ```bash
@@ -102,8 +111,14 @@ src/
     bridge.js             Rainbow Bridge and traffic
     skyline.js            hotel skyline and Skylon Tower
     birds.js              circling gulls
-scripts/shoot.mjs         headless Edge screenshot runner (for docs/QA)
+scripts/
+  shoot.mjs               headless Edge screenshot runner (for docs/QA)
+  film-timeline.mjs       28 s / 24 fps deterministic camera + overlay timeline
+  render-film.mjs         frame-accurate GPU capture with the cinematic overlay
+  build-film-audio.mjs    procedural waterfall + ambient score synthesis
+  film/overlay.css|js     letterbox, badges, captions, opening and end cards
 screenshots/              final showcase captures
+video/                    final MP4, poster, contact sheet, storyboard stills & notes
 docs/                     built static site published by GitHub Pages
 ```
 
